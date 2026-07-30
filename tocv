@@ -1,0 +1,155 @@
+Viewed README.md:1-15
+
+# 1. Project Overview
+
+* **Project Name:** For You Gifts Catalog & E-Commerce Platform (`متجر من أجلك للهدايا`)
+* **Project Type:** Web-based E-Commerce Catalog & Administration Management System
+* **Business Domain:** Retail E-Commerce / Luxury Gift & Flower Merchandising
+* **Primary Purpose:** Provide an interactive storefront for customized luxury gifts with direct WhatsApp order generation, alongside a secure administrative dashboard for catalog management and dynamic header layout configuration.
+* **Target Users:** Retail gift shoppers, event planners, and store administrators.
+* **Main Business Value:** Eliminates checkout friction for personalized gift items by generating structured WhatsApp order payloads while empowering non-technical admins to manage products and header navigation dynamically.
+
+---
+
+# 2. Resume Summary (Very Important)
+
+* Architected and built a custom PHP 8.x Front Controller routing system and PDO data layer for an e-commerce gift catalog, eliminating third-party framework overhead.
+* Engineered a normalized relational database schema in MySQL featuring cascading integrity constraints, indexed search columns, and a dynamic JSON settings pattern for zero-downtime header configuration.
+* Implemented robust security standards including BCrypt password hashing, session-based authentication guards, CSRF token validation, and parameter-bound prepared statements.
+* Developed an automated client/server WhatsApp order integration payload, encoding product specs, formatted pricing, and image URLs for one-click checkout.
+
+---
+
+# 3. Core Features
+
+* **Dynamic Gift Catalog & Gallery:** Filterable gift grid by occasion and category with interactive product lightboxes and responsive cards.
+* **Automated WhatsApp Checkout:** Deep-link order generator converting product metadata into pre-formatted WhatsApp chat payloads.
+* **Administrative Control Panel:** Full CRUD management for categories, subcategories, products, and multi-image attachments.
+* **Dynamic Header Governance:** Admin module to configure up to 3 featured categories displayed in header navigation stored as JSON settings.
+* **RTL & Dark/Light Mode UI:** Native Arabic layout with custom CSS variables, Tajawal typography, and LocalStorage theme persistence.
+* **SEO & Schema.org Structured Data:** Integration of `Product`, `ItemList`, and `BreadcrumbList` JSON-LD schemas alongside Open Graph and Twitter Card tags.
+
+---
+
+# 4. Technical Stack
+
+* **Programming Languages:** PHP 8.x, SQL, JavaScript (ES6+), HTML5, CSS3
+* **Backend Framework & Architecture:** Custom PHP Native Front Controller Router, Modular Controllers & Handlers
+* **Database & Data Access:** MySQL 8.0 / MariaDB (InnoDB Engine, UTF8MB4 Collation), PHP PDO (PHP Data Objects)
+* **Frontend & UI Libraries:** Vanilla JavaScript (ES6+), Custom CSS Variables, Google Fonts (Tajawal), Font Awesome 6.4.0
+* **Authentication & Security:** Native PHP Sessions, BCrypt Hashing (`password_hash`, `password_verify`), CSRF Token Generation & Hash Comparison (`hash_equals`), PDO Parameter Binding, HTML Sanitization (`cleanInput`)
+* **APIs & Integrations:** WhatsApp Deep-Linking API (`wa.me`), Schema.org JSON-LD Structured Data API
+* **Web Server & Hosting:** Apache (`.htaccess` mod_rewrite configuration)
+* **Development Tools:** Git, MySQL Workbench, Local PHP/MySQL Servers (XAMPP/WAMP)
+
+---
+
+# 5. Architecture Analysis
+
+* **Overall Architecture Style:** Custom MVC-inspired Modular Monolith / Front Controller Pattern.
+* **Folder Organization:**
+  * `index.php`: Central router and request dispatch entry point.
+  * `pages/`: Page controller views (`home.php`, `products.php`, `product-detail.php`, `about.php`, `contact.php`, etc.).
+  * `app/config/`: Configuration & database singleton connection (`database.php`, `site.php`).
+  * `app/handlers/`: Server-side form processing scripts (`contact.php`).
+  * `templates/`: Layout wrappers (`header.php`, `footer.php`) and modular homepage sections (`templates/sections/`).
+  * `admin/`: Independent administrative console with auth helpers (`admin/includes/auth.php`) and management CRUD scripts.
+  * `sql/`: Database creation and migration scripts (`schema.sql`, `add_settings_table.sql`).
+* **Separation of Concerns:** Clear boundary between routing (`index.php`), view rendering (`templates/`), database operations (`app/config/database.php`), and admin governance (`admin/`).
+* **Scalability & Maintainability:** Modular layout sectioning allows seamless additions of new homepage components; database indexes on `slug`, `category_id`, and `subcategory_id` support fast query execution as catalog scales.
+
+---
+
+# 6. Software Engineering Practices
+
+* **OOP & Singleton Pattern:** `Database` class in `app/config/database.php` providing a singleton `getDB()` connection helper.
+* **DRY & Reusable Components:** Shared layout views (`templates/layouts/header.php`, `footer.php`), central helper functions (`cleanInput()`, `createSlug()`, `getSubcategoriesBySlugs()`).
+* **KISS & Clean Code:** Zero external heavy framework dependencies; straight-forward native PHP file-based dispatching.
+* **Validation & Error Handling:** Server-side input sanitization, error logging to system logs (`error_log()`), and PDO exception mode (`PDO::ERRMODE_EXCEPTION`).
+* **Configuration Management:** Centralized site and database definitions in `app/config/site.php` and dynamic site settings stored in `site_settings` table as JSON array.
+
+---
+
+# 7. Database Analysis
+
+* **Database Engine:** MySQL 8.0 / MariaDB using InnoDB storage engine and `utf8mb4_unicode_ci` collation.
+* **Schema Quality & Organization:** Normalized relational model comprising 6 tables (`admin_users`, `categories`, `subcategories`, `products`, `product_images`, `site_settings`).
+* **Relationships & Constraints:** Foreign keys with `ON DELETE CASCADE` between `categories -> subcategories`, `subcategories -> products`, and `products -> product_images`. Unique constraints on `username`, `email`, `slug`, and `(category_id, slug)`.
+* **Indexing:** Primary keys on auto-increment IDs and indexed columns on `slug`, `sort_order`, `is_active`, `category_id`, `subcategory_id`, `product_id`, and `created_at`.
+* **ORM Usage:** None; explicit SQL queries executed safely via PHP PDO prepared statements.
+
+---
+
+# 8. Security Analysis
+
+* **Authentication:** Admin session authentication (`$_SESSION['admin_id']`) enforced by `requireLogin()` guard.
+* **Password Hashing:** Standard BCrypt algorithm using PHP's native `password_hash()` and `password_verify()`.
+* **CSRF Protection:** Token generation via `bin2hex(random_bytes(32))` and timing-attack safe comparison via `hash_equals()`.
+* **Input Sanitization:** HTML entities encoding and string stripping via `cleanInput()` (`htmlspecialchars` with `ENT_QUOTES`).
+* **SQL Injection Prevention:** 100% of SQL parameters are bound using PDO prepared statements (`$stmt->prepare()` & `$stmt->execute()`).
+* **Secrets Management:** Database credentials contained within server-side PHP files (`app/config/database.php`).
+* **Authorization / RBAC:** Single admin/staff user role with active status verification (`is_active`).
+* **JWT / OAuth / Rate Limiting:** Not verified.
+
+---
+
+# 9. API Analysis
+
+* **API Style:** No external REST or GraphQL API exposed by the application.
+* **Integration Boundary:** Client-side and server-side deep-link generation targeting WhatsApp Web/App API (`wa.me`) using `rawurlencode()` parameters.
+* **Structured Data API:** Schema.org JSON-LD structured data output (`ItemList`, `Product`, `BreadcrumbList`) rendered directly into page `<script type="application/ld+json">` tags.
+
+---
+
+# 10. Deployment & Infrastructure
+
+* **Hosting Platform:** Compatible with standard Linux/Windows Apache or Nginx shared/VPS hosting environments.
+* **Reverse Proxy / Server Configuration:** Apache `.htaccess` with `RewriteEngine On` directing incoming requests to `index.php`.
+* **SSL & Domain Configuration:** Dynamic protocol detection (`HTTPS` check) in `app/config/site.php` for `SITE_URL` resolution.
+* **Docker / CI/CD:** Not verified.
+
+---
+
+# 11. Development Quality
+
+* **Code Organization:** Clean modular structure with distinct folders for routes, pages, app handlers, database configs, templates, and admin tools.
+* **Maintainability:** High; clear file naming conventions (`categories.php`, `products.php`, `header-settings.php`) and decoupled HTML/PHP layouts.
+* **Readability & Consistency:** Consistent Arabic/English code comments, standard PHP formatting, and uniform SQL naming (`snake_case`).
+* **Reusability:** Shared header/footer templates, modular homepage sections, and static database connection helper `getDB()`.
+
+---
+
+# 12. Engineering Competencies Demonstrated
+
+* Backend Engineering (PHP 8.x)
+* Database Design & Modeling (MySQL/InnoDB)
+* Software Architecture (Front Controller & MVC Pattern)
+* Web Security & Session Management (BCrypt, CSRF, PDO Prepared Statements)
+* Frontend Development (HTML5, Custom CSS Variables, ES6+ JS)
+* Responsive & RTL UI/UX Design (Arabic First Layout, Dark/Light Mode Engine)
+* E-Commerce Integration (WhatsApp Automated Checkout Flow)
+* Search Engine Optimization (Schema.org JSON-LD & Open Graph Meta Tags)
+
+---
+
+# 13. ATS Resume Keywords
+
+* **Programming & Web Languages:** PHP 8, SQL, JavaScript (ES6+), HTML5, CSS3
+* **Databases & Storage:** MySQL, MariaDB, InnoDB, Database Schema Design, Relational Database Modeling, Query Optimization, Foreign Keys, Indexing
+* **Backend Architecture & Security:** Front Controller Pattern, MVC Architecture, PDO (PHP Data Objects), Prepared Statements, Session Authentication, BCrypt Password Hashing, CSRF Protection, Input Sanitization, SQL Injection Prevention
+* **Frontend & UI Development:** Responsive Web Design, RTL (Right-to-Left) Support, CSS Custom Properties, JavaScript ES6+, DOM Manipulation, Lightbox Gallery, Dark Mode Theme Persistence
+* **Integrations & Standards:** WhatsApp API Integration, Schema.org Structured Data, JSON-LD, Open Graph Protocol, Apache `.htaccess` URL Rewriting
+
+---
+
+# 14. Suggested Resume Entry
+
+**For You Gifts Catalog & E-Commerce Platform** | Full Stack Engineer / Systems Architect
+Architected and built a custom PHP 8.x and MySQL e-commerce platform featuring an interactive gift catalog, automated WhatsApp ordering, and a secure administrative management console.
+
+* Architected a custom lightweight PHP Front Controller routing system and PDO database abstraction layer, achieving optimal performance without external framework bloat.
+* Designed a normalized 6-table MySQL relational database with cascading foreign keys, query indexes, and a JSON-backed settings table for dynamic header configuration.
+* Enforced end-to-end security protocols including BCrypt password hashing, session auth guards, CSRF token validation, and parameter-bound prepared statements.
+* Developed an automated WhatsApp checkout integration that converts product attributes, prices, and high-resolution images into pre-formatted chat order payloads.
+* Implemented RTL-native responsive UI components, a persistent Dark/Light mode switcher, and Schema.org JSON-LD structured data for enhanced search visibility.
+* **Technologies Used:** PHP 8.x, MySQL, JavaScript (ES6+), HTML5, CSS3, PDO, Apache (.htaccess), Font Awesome, Schema.org JSON-LD.
