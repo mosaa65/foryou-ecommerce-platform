@@ -699,10 +699,11 @@ The application can be deployed to any standard PHP-enabled Apache or Nginx web 
 ---
 
 ## Development Team
-
-| Name | Responsibilities |
-| --- | --- |
-| **المهندس موسى** (Mousa Gamil Al-Awadhi) | Technical Leadership, System Architecture, Backend Engineering, Frontend Engineering, Database Design, Documentation |
+| Name                                         | Responsibilities                                                                                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **المهندس موسى** (Mousa Gamil Al-Awadhi)     | Technical Leadership, System Architecture, Backend Engineering, Frontend Engineering, Database Design, Documentation                     |
+| **المهندس عماد** (EMAD FASIL ALGOMAY)        | Backend Engineering, Frontend Engineering • GitHub: [https://github.com/Emad20112](https://github.com/Emad20112)                         |
+| **المهندس أحمد** (Ahmed Ali Musleh Al-Hetar) | Backend Engineering, Frontend Engineering • GitHub: [https://github.com/alhetarahmed83-collab](https://github.com/alhetarahmed83-collab) |
 
 ---
 
